@@ -1,0 +1,108 @@
+# ─────────────────────────────────────────────
+#  SortIt Configuration
+#  All paths support ~ (home directory expansion)
+# ─────────────────────────────────────────────
+
+database:
+  path: "C:/Users/Karl/Downloads/.sortit/sortit.db"
+
+watcher:
+  # Directory to monitor for new files
+  source_dir: "C:/Users/Karl/Downloads"
+  # Seconds to wait for file write to stabilise before processing
+  stable_wait_seconds: 2.0
+
+workers:
+  # Number of parallel worker threads (default: min(4, cpu_count))
+  count: 4
+  # Maximum queued jobs before producer blocks (backpressure)
+  queue_max_size: 1000
+
+organize:
+  # Root destination directory for organised files
+  destination_dir: "C:/Users/Karl/Downloads/SortIt"
+
+logging:
+  log_dir: "logs"
+  log_file: "sortit.log"
+  level: "INFO"   # DEBUG | INFO | WARNING | ERROR
+
+# File extension → category mappings
+# Add/remove extensions to customise classification
+categories:
+  documents:
+    - ".pdf"
+    - ".doc"
+    - ".docx"
+    - ".txt"
+    - ".xls"
+    - ".xlsx"
+    - ".ppt"
+    - ".pptx"
+    - ".odt"
+    - ".ods"
+    - ".csv"
+    - ".rtf"
+  images:
+    - ".jpg"
+    - ".jpeg"
+    - ".png"
+    - ".gif"
+    - ".bmp"
+    - ".svg"
+    - ".webp"
+    - ".tiff"
+    - ".ico"
+    - ".raw"
+    - ".heic"
+  videos:
+    - ".mp4"
+    - ".avi"
+    - ".mkv"
+    - ".mov"
+    - ".wmv"
+    - ".flv"
+    - ".webm"
+    - ".m4v"
+    - ".mpeg"
+    - ".mpg"
+  audio:
+    - ".mp3"
+    - ".wav"
+    - ".flac"
+    - ".aac"
+    - ".ogg"
+    - ".m4a"
+    - ".wma"
+    - ".opus"
+    - ".aiff"
+  archives:
+    - ".zip"
+    - ".tar"
+    - ".gz"
+    - ".bz2"
+    - ".7z"
+    - ".rar"
+    - ".xz"
+  code:
+    - ".py"
+    - ".js"
+    - ".ts"
+    - ".html"
+    - ".css"
+    - ".java"
+    - ".cpp"
+    - ".c"
+    - ".h"
+    - ".go"
+    - ".rs"
+    - ".rb"
+    - ".php"
+    - ".sh"
+    - ".bat"
+    - ".ps1"
+    - ".sql"
+    - ".json"
+    - ".yaml"
+    - ".yml"
+    - ".xml"

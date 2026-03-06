@@ -1,0 +1,43 @@
+2026-03-06 06:11:27 | INFO     | sortit.pipeline | [DETECTED] 'invoice.pdf'
+2026-03-06 06:11:27 | INFO     | sortit.organizer | Moved 'invoice.pdf' → '/tmp/tmp2v5vk25c/sortit/2026/03/documents/invoice.pdf'
+2026-03-06 06:11:27 | INFO     | sortit.pipeline | [COMPLETED] 'invoice.pdf' → category='documents', dest='/tmp/tmp2v5vk25c/sortit/2026/03/documents/invoice.pdf'
+2026-03-06 06:11:27 | INFO     | sortit.pipeline | [DETECTED] 'invoice_copy.pdf'
+2026-03-06 06:11:27 | WARNING  | sortit.pipeline | [DUPLICATE] 'invoice_copy.pdf' (hash=f19d37890f01…) — skipping.
+2026-03-06 14:21:27 | INFO     | sortit.main | ============================================================
+2026-03-06 14:21:27 | INFO     | sortit.main |   SortIt Automation Service  –  Starting up
+2026-03-06 14:21:27 | INFO     | sortit.main | ============================================================
+2026-03-06 14:21:27 | INFO     | sortit.main |   Watch dir   : ~/Downloads
+2026-03-06 14:21:27 | INFO     | sortit.main |   Destination : ~/SortIt
+2026-03-06 14:21:27 | INFO     | sortit.main |   Database    : ~/.sortit/sortit.db
+2026-03-06 14:21:27 | INFO     | sortit.main |   Workers     : 4
+2026-03-06 14:21:27 | INFO     | sortit.main | ============================================================
+2026-03-06 14:21:27 | INFO     | sortit.worker_manager | [WORKER-0] Started.
+2026-03-06 14:21:27 | INFO     | sortit.worker_manager | [WORKER-1] Started.
+2026-03-06 14:21:27 | INFO     | sortit.worker_manager | [WORKER-2] Started.
+2026-03-06 14:21:27 | INFO     | sortit.worker_manager | [WORKER-3] Started.
+2026-03-06 14:21:27 | INFO     | sortit.worker_manager | WorkerManager started with 4 worker(s).
+2026-03-06 14:21:27 | WARNING  | sortit.watcher | Source directory does not exist, creating: '~/Downloads'
+2026-03-06 14:21:27 | INFO     | sortit.watcher | Watching: '~/Downloads'
+2026-03-06 14:21:27 | INFO     | sortit.main | SortIt is running. Press Ctrl+C to stop.
+2026-03-06 14:22:32 | INFO     | sortit.main | Shutdown signal received. Stopping…
+2026-03-06 14:22:32 | INFO     | sortit.watcher | FileWatcher stopped.
+2026-03-06 14:22:32 | INFO     | sortit.worker_manager | Shutting down WorkerManager…
+2026-03-06 14:22:32 | INFO     | sortit.worker_manager | [WORKER-2] Received shutdown signal.
+2026-03-06 14:22:32 | INFO     | sortit.worker_manager | [WORKER-2] Stopped.
+2026-03-06 14:22:32 | INFO     | sortit.worker_manager | All workers stopped.
+2026-03-06 14:22:32 | INFO     | sortit.main | SortIt stopped cleanly. Goodbye.
+2026-03-06 14:24:54 | INFO     | sortit.main | ============================================================
+2026-03-06 14:24:54 | INFO     | sortit.main |   SortIt Automation Service  –  Starting up
+2026-03-06 14:24:54 | INFO     | sortit.main | ============================================================
+2026-03-06 14:24:54 | INFO     | sortit.main |   Watch dir   : C:/Users/Karl/Downloads
+2026-03-06 14:24:54 | INFO     | sortit.main |   Destination : C:/Users/Karl/Downloads/SortIt
+2026-03-06 14:24:54 | INFO     | sortit.main |   Database    : C:/Users/Karl/Downloads/.sortit/sortit.db
+2026-03-06 14:24:54 | INFO     | sortit.main |   Workers     : 4
+2026-03-06 14:24:54 | INFO     | sortit.main | ============================================================
+2026-03-06 14:24:54 | INFO     | sortit.worker_manager | [WORKER-0] Started.
+2026-03-06 14:24:54 | INFO     | sortit.worker_manager | [WORKER-1] Started.
+2026-03-06 14:24:54 | INFO     | sortit.worker_manager | [WORKER-2] Started.
+2026-03-06 14:24:54 | INFO     | sortit.worker_manager | [WORKER-3] Started.
+2026-03-06 14:24:54 | INFO     | sortit.worker_manager | WorkerManager started with 4 worker(s).
+2026-03-06 14:24:54 | INFO     | sortit.watcher | Watching: 'C:/Users/Karl/Downloads'
+2026-03-06 14:24:54 | INFO     | sortit.main | SortIt is running. Press Ctrl+C to stop.
