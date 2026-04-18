@@ -111,22 +111,28 @@ class ProcessingPipeline:
         Uses two consecutive reads separated by stable_wait_seconds.
         """
         previous_size = -1
+        previous_mtime = -1.0
         attempts = 0
         max_attempts = 30  # 30 × wait = up to ~60 seconds for large files
 
         while attempts < max_attempts:
             try:
                 current_size = os.path.getsize(file_path)
+                current_mtime = os.path.getmtime(file_path)
             except OSError:
                 time.sleep(self._stable_wait)
                 attempts += 1
                 continue
 
-            if current_size == previous_size:
-                logger.debug(f"File stable after {attempts} poll(s): '{file_path}'")
+            if current_size == previous_size and current_mtime == previous_mtime:
+                logger.debug(
+                    f"File stable after {attempts} poll(s): '{file_path}' "
+                    f"(size={current_size}, mtime={current_mtime})"
+                )
                 return
 
             previous_size = current_size
+            previous_mtime = current_mtime
             time.sleep(self._stable_wait)
             attempts += 1
 

@@ -7,7 +7,8 @@ Implements graceful shutdown via sentinel values.
 import queue
 import threading
 from concurrent.futures import ThreadPoolExecutor
-from typing import Optional, Dict
+from pathlib import Path
+from typing import Optional, Dict, Set
 
 from core.pipeline import ProcessingPipeline
 from core.classifier import FileClassifier
@@ -42,6 +43,8 @@ class WorkerManager:
         # Track what each worker is currently doing
         self._active_tasks: Dict[int, Optional[str]] = {}
         self._tasks_lock = threading.Lock()
+        # Prevent duplicate submissions of the same absolute file path
+        self._pending_files: Set[str] = set()
 
     def start(self) -> None:
         """Start the worker thread pool."""
@@ -70,8 +73,15 @@ class WorkerManager:
             logger.warning(f"[SUBMIT IGNORED] Manager is not running: '{file_path}'")
             return
 
-        self._queue.put(file_path)
-        logger.debug(f"Queued: '{file_path}' (queue size ~{self._queue.qsize()})")
+        normalized_path = str(Path(file_path).resolve(strict=False))
+        with self._tasks_lock:
+            if normalized_path in self._pending_files:
+                logger.debug(f"Duplicate submission ignored: '{normalized_path}'")
+                return
+            self._pending_files.add(normalized_path)
+
+        self._queue.put(normalized_path)
+        logger.debug(f"Queued: '{normalized_path}' (queue size ~{self._queue.qsize()})")
 
     def get_status(self) -> dict:
         """Return a snapshot of what every worker is currently doing."""
@@ -149,9 +159,10 @@ class WorkerManager:
             except Exception as exc:
                 logger.error(f"[WORKER-{worker_id}] Unhandled error processing '{file_name}': {exc}", exc_info=True)
             finally:
-                self._queue.task_done()
                 with self._tasks_lock:
+                    self._pending_files.discard(file_path)
                     self._active_tasks[worker_id] = None
+                self._queue.task_done()
                 logger.info(f"[WORKER-{worker_id}] ✓ Done: '{file_name}' (queue remaining: {self._queue.qsize()})")
 
         repository.close()

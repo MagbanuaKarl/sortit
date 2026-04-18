@@ -10,6 +10,11 @@ from dataclasses import dataclass, field
 from typing import Dict, List
 
 
+def normalize_path(path: str) -> str:
+    """Expand ~ and convert a path to an absolute normalized form."""
+    return str(Path(path).expanduser().resolve(strict=False))
+
+
 @dataclass
 class DatabaseConfig:
     path: str = str(Path.home() / ".sortit" / "sortit.db")
@@ -19,6 +24,7 @@ class DatabaseConfig:
 class WatcherConfig:
     source_dir: str = str(Path.home() / "Downloads")
     stable_wait_seconds: float = 2.0
+    recursive: bool = False
 
 
 @dataclass
@@ -94,14 +100,16 @@ def load_config(config_path: str = "config.yaml") -> AppConfig:
     if "database" in raw:
         db_raw = raw["database"]
         if "path" in db_raw:
-            config.database.path = db_raw["path"]
+            config.database.path = normalize_path(db_raw["path"])
 
     if "watcher" in raw:
         w_raw = raw["watcher"]
         if "source_dir" in w_raw:
-            config.watcher.source_dir = w_raw["source_dir"]
+            config.watcher.source_dir = normalize_path(w_raw["source_dir"])
         if "stable_wait_seconds" in w_raw:
             config.watcher.stable_wait_seconds = float(w_raw["stable_wait_seconds"])
+        if "recursive" in w_raw:
+            config.watcher.recursive = bool(w_raw["recursive"])
 
     if "workers" in raw:
         wk_raw = raw["workers"]
@@ -113,12 +121,12 @@ def load_config(config_path: str = "config.yaml") -> AppConfig:
     if "organize" in raw:
         org_raw = raw["organize"]
         if "destination_dir" in org_raw:
-            config.organize.destination_dir = org_raw["destination_dir"]
+            config.organize.destination_dir = normalize_path(org_raw["destination_dir"])
 
     if "logging" in raw:
         log_raw = raw["logging"]
         if "log_dir" in log_raw:
-            config.logging.log_dir = log_raw["log_dir"]
+            config.logging.log_dir = normalize_path(log_raw["log_dir"])
         if "log_file" in log_raw:
             config.logging.log_file = log_raw["log_file"]
         if "level" in log_raw:

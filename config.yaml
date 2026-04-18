@@ -11,6 +11,8 @@ watcher:
   source_dir: "C:/Users/Karl/Downloads"
   # Seconds to wait for file write to stabilise before processing
   stable_wait_seconds: 2.0
+  # Whether to watch subdirectories recursively
+  recursive: false
 
 workers:
   # Number of parallel worker threads (default: min(4, cpu_count))

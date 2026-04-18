@@ -26,6 +26,11 @@ _SKIP_EXTENSIONS = {
     ".partial",
 }
 
+# Common temporary filename prefixes to skip
+_SKIP_PREFIXES = {
+    "~$",  # Office temp files
+}
+
 
 class _SortItEventHandler(FileSystemEventHandler):
     """
@@ -67,15 +72,19 @@ class FileWatcher:
     switching to real-time event monitoring.
     """
 
-    def __init__(self, source_dir: str, submit_callback: Callable[[str], None]):
+    def __init__(self, source_dir: str, submit_callback: Callable[[str], None], recursive: bool = False):
         self._source_dir = source_dir
         self._handler    = _SortItEventHandler(submit_callback)
         self._observer   = Observer()
         self._submit     = submit_callback
+        self._recursive  = recursive
 
     def start(self) -> None:
         """Scan existing files first, then start watching for new ones."""
         source = Path(self._source_dir)
+
+        if source.exists() and not source.is_dir():
+            raise NotADirectoryError(f"Source path exists and is not a directory: '{self._source_dir}'")
 
         if not source.exists():
             logger.warning(f"Source directory does not exist, creating: '{self._source_dir}'")
@@ -88,10 +97,10 @@ class FileWatcher:
         self._observer.schedule(
             self._handler,
             path=str(source),
-            recursive=False
+            recursive=self._recursive
         )
         self._observer.start()
-        logger.info(f"Watching: '{self._source_dir}'")
+        logger.info(f"Watching: '{self._source_dir}' (recursive={self._recursive})")
 
     def _scan_existing(self, source: Path) -> None:
         """
@@ -121,9 +130,24 @@ class FileWatcher:
 
 def _should_skip(file_path: str) -> bool:
     """Return True if the file should be ignored (temp/partial download)."""
-    suffix = Path(file_path).suffix.lower()
-    name   = Path(file_path).name
-    # Skip hidden files (dotfiles) and partial downloads
+    path = Path(file_path)
+    suffix = path.suffix.lower()
+    name = path.name
+
     if name.startswith("."):
         return True
-    return suffix in _SKIP_EXTENSIONS
+
+    for prefix in _SKIP_PREFIXES:
+        if name.startswith(prefix):
+            return True
+
+    if suffix in _SKIP_EXTENSIONS:
+        return True
+
+    try:
+        if path.stat().st_size == 0:
+            return True
+    except OSError:
+        return True
+
+    return False

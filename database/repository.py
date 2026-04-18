@@ -23,6 +23,7 @@ class FileRecord:
     new_path: Optional[str]
     category: str
     status: str  # processing | completed | failed
+    failure_reason: Optional[str]
     created_at: str
     updated_at: str
 
@@ -56,6 +57,7 @@ class FileRepository:
                 new_path     TEXT,
                 category     TEXT    NOT NULL DEFAULT 'others',
                 status       TEXT    NOT NULL DEFAULT 'processing',
+                failure_reason TEXT,
                 created_at   TIMESTAMP NOT NULL,
                 updated_at   TIMESTAMP NOT NULL
             )
@@ -67,7 +69,16 @@ class FileRepository:
             CREATE INDEX IF NOT EXISTS idx_files_category ON files(category)
         """)
         self._conn.commit()
+        self._migrate_schema()
         logger.debug("Schema initialized.")
+
+    def _migrate_schema(self) -> None:
+        """Migrate older databases to include missing columns."""
+        columns = [row[1] for row in self._conn.execute("PRAGMA table_info(files)")]
+        if "failure_reason" not in columns:
+            logger.info("Migrating database schema: adding failure_reason column")
+            self._conn.execute("ALTER TABLE files ADD COLUMN failure_reason TEXT")
+            self._conn.commit()
 
     def exists_by_hash(self, file_hash: str) -> bool:
         """Return True if a file with this hash already exists."""
@@ -98,7 +109,7 @@ class FileRepository:
         self._conn.execute(
             """
             UPDATE files
-            SET status = 'completed', new_path = ?, updated_at = ?
+            SET status = 'completed', new_path = ?, failure_reason = NULL, updated_at = ?
             WHERE hash = ?
             """,
             (new_path, now, file_hash)
@@ -111,7 +122,7 @@ class FileRepository:
         self._conn.execute(
             """
             UPDATE files
-            SET status = 'failed', new_path = ?, updated_at = ?
+            SET status = 'failed', new_path = NULL, failure_reason = ?, updated_at = ?
             WHERE hash = ?
             """,
             (reason, now, file_hash)

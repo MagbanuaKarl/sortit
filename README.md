@@ -1,24 +1,13 @@
 # SortIt — Automated File Organisation Service
 
-SortIt is a **production-grade background automation service** that watches your Downloads folder and automatically organises files into a clean, dated directory tree.
+SortIt is a **background automation service** that watches a source folder and organises files into an organised destination tree.
 
-```
-Downloads/
-    report.pdf
-    photo.png
-    invoice.docx
-
-        ↓  SortIt  ↓
-
-SortIt/
-    2026/
-        03/
-            documents/
-                report.pdf
-                invoice.docx
-            images/
-                photo.png
-```
+This repository now supports:
+- passing the watched source directory at runtime
+- passing the destination directory at runtime
+- sorting directly into the configured destination without forcing a `SortIt/` root
+- optional recursive watching
+- improved duplicate suppression and failure tracking
 
 ---
 
@@ -26,11 +15,12 @@ SortIt/
 
 | Feature | Detail |
 |---|---|
-| **Automatic detection** | Watches Downloads in real-time using filesystem events |
+| **Automatic detection** | Watches the source folder in real time using filesystem events |
+| **Destination override** | Use `--source-dir` and `--destination-dir` to control input/output |
 | **Duplicate prevention** | SHA-256 hashing — same file never moved twice |
 | **Crash-safe pipeline** | Every file tracked in SQLite with `processing → completed / failed` states |
 | **Concurrent workers** | Thread pool with backpressure-aware bounded queue |
-| **Configurable** | All paths, categories, and workers set via `config.yaml` |
+| **Configurable** | Paths, categories, workers, and recursive watching set via `config.yaml` |
 | **Audit log** | Rotating log file + console output |
 | **Extensible** | Clean modular architecture — easy to add GUI, cloud sync, AI tagging |
 
@@ -46,22 +36,25 @@ pip install -r requirements.txt
 
 ### 2. Configure (optional)
 
-Edit `config.yaml` to set your source and destination directories:
+Edit `config.yaml` to set your source and destination directories and recursive watch mode:
 
 ```yaml
 watcher:
-  source_dir: "C:/Users/YourName/Downloads"   # Windows
-  # source_dir: "~/Downloads"                 # macOS / Linux
+  source_dir: "C:/Users/YourName/Downloads"
+  stable_wait_seconds: 2.0
+  recursive: false
 
 organize:
-  destination_dir: "C:/SortIt"
+  destination_dir: "C:/Users/YourName/Downloads"
 ```
 
 ### 3. Run
 
 ```bash
-python main.py
+python main.py --source-dir "C:\Users\Karl\Downloads" --destination-dir "C:\Users\Karl\Downloads"
 ```
+
+If destination is the same as source, SortIt will still organise files into subfolders like `year/month/category` inside that directory.
 
 Press **Ctrl+C** to stop cleanly.
 
@@ -114,7 +107,7 @@ WorkerManager  (ThreadPoolExecutor)
      ▼
 ProcessingPipeline
   1. Verify file exists
-  2. Wait until write is stable  (size polling)
+  2. Wait until write is stable  (size + mtime polling)
   3. SHA-256 hash
   4. Category detection          (extension + MIME)
   5. DB insert  status=processing
@@ -148,14 +141,15 @@ All categories and their extensions are fully configurable in `config.yaml`.
 
 ```sql
 CREATE TABLE files (
-    id            INTEGER PRIMARY KEY AUTOINCREMENT,
-    hash          TEXT    UNIQUE NOT NULL,     -- SHA-256, deduplication key
-    original_path TEXT    NOT NULL,
-    new_path      TEXT,
-    category      TEXT    NOT NULL DEFAULT 'others',
-    status        TEXT    NOT NULL DEFAULT 'processing',  -- processing|completed|failed
-    created_at    TIMESTAMP NOT NULL,
-    updated_at    TIMESTAMP NOT NULL
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    hash            TEXT    UNIQUE NOT NULL,
+    original_path   TEXT    NOT NULL,
+    new_path        TEXT,
+    category        TEXT    NOT NULL DEFAULT 'others',
+    status          TEXT    NOT NULL DEFAULT 'processing',  -- processing|completed|failed
+    failure_reason  TEXT,
+    created_at      TIMESTAMP NOT NULL,
+    updated_at      TIMESTAMP NOT NULL
 );
 ```
 
@@ -172,6 +166,7 @@ database:
 watcher:
   source_dir: "~/Downloads"
   stable_wait_seconds: 2.0      # How long to wait after last write
+  recursive: false              # Watch subfolders recursively
 
 workers:
   count: 4                      # Worker threads (default: min(4, cpu_count))

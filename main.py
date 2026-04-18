@@ -4,6 +4,7 @@ Boots the full automation service: logger → config → workers → watcher.
 Handles graceful shutdown on SIGINT / SIGTERM.
 """
 
+import argparse
 import signal
 import sys
 import time
@@ -12,15 +13,41 @@ import os
 # Ensure project root is on the path regardless of working directory
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from config.config_loader import load_config
+from config.config_loader import load_config, normalize_path
 from utils.logger import setup_logger, get_logger
 from workers.worker_manager import WorkerManager
 from watcher.file_watcher import FileWatcher
 
 
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="SortIt - monitor and organize files into a destination directory."
+    )
+    parser.add_argument(
+        "--config",
+        default="config.yaml",
+        help="Path to the YAML configuration file.",
+    )
+    parser.add_argument(
+        "--source-dir",
+        help="Directory to monitor for new files.",
+    )
+    parser.add_argument(
+        "--destination-dir",
+        help="Root directory to sort files into.",
+    )
+    return parser.parse_args()
+
+
 def main() -> None:
+    args = parse_args()
+
     # ── 1. Load configuration ──────────────────────────────────────────────
-    config = load_config("config.yaml")
+    config = load_config(args.config)
+    if args.source_dir:
+        config.watcher.source_dir = normalize_path(args.source_dir)
+    if args.destination_dir:
+        config.organize.destination_dir = normalize_path(args.destination_dir)
 
     # ── 2. Set up logging ──────────────────────────────────────────────────
     setup_logger(
@@ -46,6 +73,7 @@ def main() -> None:
     watcher = FileWatcher(
         source_dir=config.watcher.source_dir,
         submit_callback=manager.submit,
+        recursive=config.watcher.recursive,
     )
     watcher.start()
 
