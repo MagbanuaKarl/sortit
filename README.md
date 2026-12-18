@@ -1,5 +1,9 @@
 # SortIt — Automated File Organisation Service
 
+[![CI](https://github.com/MagbanuaKarl/sortit/actions/workflows/ci.yml/badge.svg)](https://github.com/MagbanuaKarl/sortit/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
+
 SortIt is a **background automation service** that watches a source folder and organises files into an organised destination tree.
 
 This repository now supports:
@@ -9,6 +13,17 @@ This repository now supports:
 - optional recursive watching
 - improved duplicate suppression and failure tracking
 
+
+## Architecture
+
+```mermaid
+flowchart LR
+    FS["Source Folder (Downloads)"] -->|"Filesystem Events"| Watcher["Watchdog Monitor"]
+    Watcher --> Workers["Background Workers"]
+    Workers --> Core["Rule Engine & Classifier (config.yaml)"]
+    Core --> Dest["Dated Destination Directory Tree"]
+    Core --> DB[("SQLite Audit & Failure Log")]
+```
 ---
 
 ## Features
@@ -24,6 +39,17 @@ This repository now supports:
 | **Audit log** | Rotating log file + console output |
 | **Extensible** | Clean modular architecture — easy to add GUI, cloud sync, AI tagging |
 
+
+## Architecture
+
+```mermaid
+flowchart LR
+    FS["Source Folder (Downloads)"] -->|"Filesystem Events"| Watcher["Watchdog Monitor"]
+    Watcher --> Workers["Background Workers"]
+    Workers --> Core["Rule Engine & Classifier (config.yaml)"]
+    Core --> Dest["Dated Destination Directory Tree"]
+    Core --> DB[("SQLite Audit & Failure Log")]
+```
 ---
 
 ## Quick Start
@@ -58,6 +84,17 @@ If destination is the same as source, SortIt will still organise files into subf
 
 Press **Ctrl+C** to stop cleanly.
 
+
+## Architecture
+
+```mermaid
+flowchart LR
+    FS["Source Folder (Downloads)"] -->|"Filesystem Events"| Watcher["Watchdog Monitor"]
+    Watcher --> Workers["Background Workers"]
+    Workers --> Core["Rule Engine & Classifier (config.yaml)"]
+    Core --> Dest["Dated Destination Directory Tree"]
+    Core --> DB[("SQLite Audit & Failure Log")]
+```
 ---
 
 ## Directory Structure
@@ -91,6 +128,17 @@ sortit/
 └── requirements.txt
 ```
 
+
+## Architecture
+
+```mermaid
+flowchart LR
+    FS["Source Folder (Downloads)"] -->|"Filesystem Events"| Watcher["Watchdog Monitor"]
+    Watcher --> Workers["Background Workers"]
+    Workers --> Core["Rule Engine & Classifier (config.yaml)"]
+    Core --> Dest["Dated Destination Directory Tree"]
+    Core --> DB[("SQLite Audit & Failure Log")]
+```
 ---
 
 ## How It Works
@@ -119,6 +167,17 @@ ProcessingPipeline
 SQLite + Organised filesystem
 ```
 
+
+## Architecture
+
+```mermaid
+flowchart LR
+    FS["Source Folder (Downloads)"] -->|"Filesystem Events"| Watcher["Watchdog Monitor"]
+    Watcher --> Workers["Background Workers"]
+    Workers --> Core["Rule Engine & Classifier (config.yaml)"]
+    Core --> Dest["Dated Destination Directory Tree"]
+    Core --> DB[("SQLite Audit & Failure Log")]
+```
 ---
 
 ## File Categories
@@ -135,6 +194,17 @@ SQLite + Organised filesystem
 
 All categories and their extensions are fully configurable in `config.yaml`.
 
+
+## Architecture
+
+```mermaid
+flowchart LR
+    FS["Source Folder (Downloads)"] -->|"Filesystem Events"| Watcher["Watchdog Monitor"]
+    Watcher --> Workers["Background Workers"]
+    Workers --> Core["Rule Engine & Classifier (config.yaml)"]
+    Core --> Dest["Dated Destination Directory Tree"]
+    Core --> DB[("SQLite Audit & Failure Log")]
+```
 ---
 
 ## Database Schema
@@ -155,6 +225,17 @@ CREATE TABLE files (
 
 Default location: `~/.sortit/sortit.db`
 
+
+## Architecture
+
+```mermaid
+flowchart LR
+    FS["Source Folder (Downloads)"] -->|"Filesystem Events"| Watcher["Watchdog Monitor"]
+    Watcher --> Workers["Background Workers"]
+    Workers --> Core["Rule Engine & Classifier (config.yaml)"]
+    Core --> Dest["Dated Destination Directory Tree"]
+    Core --> DB[("SQLite Audit & Failure Log")]
+```
 ---
 
 ## Configuration Reference
@@ -181,6 +262,17 @@ logging:
   level: "INFO"                 # DEBUG | INFO | WARNING | ERROR
 ```
 
+
+## Architecture
+
+```mermaid
+flowchart LR
+    FS["Source Folder (Downloads)"] -->|"Filesystem Events"| Watcher["Watchdog Monitor"]
+    Watcher --> Workers["Background Workers"]
+    Workers --> Core["Rule Engine & Classifier (config.yaml)"]
+    Core --> Dest["Dated Destination Directory Tree"]
+    Core --> DB[("SQLite Audit & Failure Log")]
+```
 ---
 
 ## Running as a Background Service
@@ -191,6 +283,17 @@ Create a basic task pointing to `pythonw.exe main.py` with "Run whether user is 
 ### Linux / macOS (systemd / launchd)
 Create a systemd unit or launchd plist pointing to `python main.py`.
 
+
+## Architecture
+
+```mermaid
+flowchart LR
+    FS["Source Folder (Downloads)"] -->|"Filesystem Events"| Watcher["Watchdog Monitor"]
+    Watcher --> Workers["Background Workers"]
+    Workers --> Core["Rule Engine & Classifier (config.yaml)"]
+    Core --> Dest["Dated Destination Directory Tree"]
+    Core --> DB[("SQLite Audit & Failure Log")]
+```
 ---
 
 ## Extending SortIt
@@ -203,6 +306,17 @@ The architecture is designed for easy extension:
 - **Web UI** — expose `repository.get_stats()` via Flask/FastAPI
 - **Notifications** — add a notifier call after `mark_completed()`
 
+
+## Architecture
+
+```mermaid
+flowchart LR
+    FS["Source Folder (Downloads)"] -->|"Filesystem Events"| Watcher["Watchdog Monitor"]
+    Watcher --> Workers["Background Workers"]
+    Workers --> Core["Rule Engine & Classifier (config.yaml)"]
+    Core --> Dest["Dated Destination Directory Tree"]
+    Core --> DB[("SQLite Audit & Failure Log")]
+```
 ---
 
 ## Requirements
