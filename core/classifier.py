@@ -1,13 +1,18 @@
 """
 SortIt - File Classifier
-Determines the category of a file using its extension and MIME type.
+Determines the category of a file using filename rules, dynamic extensions
+(including compound extensions like .tar.gz), and MIME type fallback.
 """
 
-import mimetypes
-from pathlib import Path
-from typing import Dict, List
+from __future__ import annotations
 
-from config.config_loader import CategoryConfig
+import fnmatch
+import mimetypes
+import re
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple
+
+from config.config_loader import FilenameRule
 from utils.logger import get_logger
 
 logger = get_logger("classifier")
@@ -22,50 +27,95 @@ class FileClassifier:
     Falls back to 'others' if no match is found.
     """
 
-    def __init__(self, category_config: CategoryConfig):
+    def __init__(
+        self,
+        categories: Dict[str, List[str]],
+        filename_rules: Optional[List[FilenameRule]] = None,
+    ):
         self._extension_map: Dict[str, str] = {}
-        self._build_extension_map(category_config)
+        self._filename_rules: List[Tuple[FilenameRule, Optional[re.Pattern]]] = []
+        self._build_extension_map(categories)
+        self._compile_filename_rules(filename_rules or [])
 
-    def _build_extension_map(self, config: CategoryConfig) -> None:
-        """Build a flat extension → category lookup table."""
-        mapping = {
-            "documents": config.documents,
-            "images":    config.images,
-            "videos":    config.videos,
-            "audio":     config.audio,
-            "archives":  config.archives,
-            "code":      config.code,
-        }
-        for category, extensions in mapping.items():
+    def _build_extension_map(self, categories: Dict[str, List[str]]) -> None:
+        """Build a flat extension → category lookup table from dynamic categories."""
+        for category, extensions in categories.items():
+            cat_clean = str(category).strip()
+            if not cat_clean:
+                continue
             for ext in extensions:
-                self._extension_map[ext.lower()] = category
+                cleaned = str(ext).strip().lower()
+                if not cleaned:
+                    continue
+                if not cleaned.startswith("."):
+                    cleaned = f".{cleaned}"
+                self._extension_map[cleaned] = cat_clean
+
+    def _compile_filename_rules(self, rules: List[FilenameRule]) -> None:
+        """Pre-compile regex rules while leaving glob rules as-is."""
+        for rule in rules:
+            compiled: Optional[re.Pattern] = None
+            if rule.pattern.startswith("regex:"):
+                expr = rule.pattern[len("regex:"):]
+                flags = 0 if rule.case_sensitive else re.IGNORECASE
+                try:
+                    compiled = re.compile(expr, flags)
+                except re.error as exc:
+                    logger.warning(f"Invalid regex rule '{rule.name}' ({expr}): {exc}")
+                    continue
+            self._filename_rules.append((rule, compiled))
 
     def classify(self, file_path: str) -> str:
         """
         Return the category string for the given file path.
         Detection order:
-          1. Extension lookup (fast path)
-          2. MIME type fallback
-          3. 'others' default
+          1. Filename rules (glob / regex)
+          2. Compound extension lookup (e.g. .tar.gz)
+          3. Single extension lookup (fast path)
+          4. MIME type fallback
+          5. 'others' default
         """
         path = Path(file_path)
-        suffix = path.suffix.lower()
+        name = path.name
 
-        # 1. Extension match
+        # 1. Filename rules
+        for rule, compiled in self._filename_rules:
+            if compiled is not None:
+                if compiled.search(name):
+                    logger.debug(f"Classified '{name}' as '{rule.category}' via regex rule '{rule.name}'.")
+                    return rule.category
+            else:
+                target_name = name if rule.case_sensitive else name.lower()
+                target_pattern = rule.pattern if rule.case_sensitive else rule.pattern.lower()
+                if fnmatch.fnmatch(target_name, target_pattern):
+                    logger.debug(f"Classified '{name}' as '{rule.category}' via glob rule '{rule.name}'.")
+                    return rule.category
+
+        # 2. Compound extension match (e.g., .tar.gz, .tar.bz2)
+        suffixes = [s.lower() for s in path.suffixes]
+        if len(suffixes) >= 2:
+            compound = "".join(suffixes[-2:])
+            if compound in self._extension_map:
+                category = self._extension_map[compound]
+                logger.debug(f"Classified '{name}' as '{category}' via compound extension '{compound}'.")
+                return category
+
+        # 3. Single extension match
+        suffix = path.suffix.lower()
         if suffix in self._extension_map:
             category = self._extension_map[suffix]
-            logger.debug(f"Classified '{path.name}' as '{category}' via extension.")
+            logger.debug(f"Classified '{name}' as '{category}' via extension '{suffix}'.")
             return category
 
-        # 2. MIME type fallback
+        # 4. MIME type fallback
         mime_type, _ = mimetypes.guess_type(str(path))
         if mime_type:
             category = self._mime_to_category(mime_type)
             if category != "others":
-                logger.debug(f"Classified '{path.name}' as '{category}' via MIME '{mime_type}'.")
+                logger.debug(f"Classified '{name}' as '{category}' via MIME '{mime_type}'.")
                 return category
 
-        logger.debug(f"Could not classify '{path.name}', defaulting to 'others'.")
+        logger.debug(f"Could not classify '{name}', defaulting to 'others'.")
         return "others"
 
     @staticmethod
@@ -73,9 +123,9 @@ class FileClassifier:
         """Coarse MIME prefix → category mapping."""
         prefix = mime_type.split("/")[0]
         mime_map = {
-            "image":  "images",
-            "video":  "videos",
-            "audio":  "audio",
-            "text":   "documents",
+            "image": "images",
+            "video": "videos",
+            "audio": "audio",
+            "text":  "documents",
         }
         return mime_map.get(prefix, "others")

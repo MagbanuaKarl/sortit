@@ -23,3 +23,8 @@ Thumbs.db
 # IDE/editor settings
 .vscode/
 .idea/
+
+# Build & test artifacts
+build/
+dist/
+.pytest_cache/

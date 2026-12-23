@@ -4,11 +4,11 @@
 # ─────────────────────────────────────────────
 
 database:
-  path: "C:/Users/Karl/Downloads/.sortit/sortit.db"
+  path: "~/.sortit/sortit.db"
 
 watcher:
-  # Directory to monitor for new files
-  source_dir: "C:/Users/Karl/Downloads"
+  # Default directory to monitor (used when no profiles are defined)
+  source_dir: "~/Downloads"
   # Seconds to wait for file write to stabilise before processing
   stable_wait_seconds: 2.0
   # Whether to watch subdirectories recursively
@@ -21,16 +21,22 @@ workers:
   queue_max_size: 1000
 
 organize:
-  # Root destination directory for organised files
-  destination_dir: "C:/Users/Karl/Downloads/SortIt"
+  # Default root destination directory for organised files
+  destination_dir: "~/Downloads/SortIt"
+  # Template placeholders: {year}, {month}, {day}, {category}, {ext}
+  folder_template: "{year}/{month}/{category}"
+  # Date used for template placeholders: modified | created | now
+  date_source: "modified"
+  # Duplicate handling: skip | rename | overwrite
+  duplicate_policy: "skip"
 
 logging:
   log_dir: "logs"
   log_file: "sortit.log"
   level: "INFO"   # DEBUG | INFO | WARNING | ERROR
 
-# File extension → category mappings
-# Add/remove extensions to customise classification
+# Dynamic file extension → category mappings
+# Add, rename, or remove categories freely
 categories:
   documents:
     - ".pdf"
@@ -45,6 +51,7 @@ categories:
     - ".ods"
     - ".csv"
     - ".rtf"
+    - ".md"
   images:
     - ".jpg"
     - ".jpeg"
@@ -86,6 +93,9 @@ categories:
     - ".7z"
     - ".rar"
     - ".xz"
+    - ".tar.gz"
+    - ".tar.bz2"
+    - ".tgz"
   code:
     - ".py"
     - ".js"
@@ -108,3 +118,27 @@ categories:
     - ".yaml"
     - ".yml"
     - ".xml"
+  installers:
+    - ".exe"
+    - ".msi"
+    - ".msix"
+    - ".appx"
+
+# Optional multi-directory profiles (uncomment to manage multiple folders independently)
+# profiles:
+#   - id: "downloads"
+#     name: "Downloads"
+#     enabled: true
+#     source_dir: "~/Downloads"
+#     destination_dir: "~/Downloads/SortIt"
+#     folder_template: "{year}/{month}/{category}"
+#     date_source: "modified"
+#     duplicate_policy: "skip"
+#     recursive: false
+#     ignore_patterns:
+#       - "desktop.ini"
+#       - "*.lnk"
+#     filename_rules:
+#       - name: "Invoices"
+#         pattern: "invoice*"
+#         category: "finance/invoices"
